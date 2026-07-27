@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Displays the record type and destination for subdomains of a given domain.
+# Usage: ./0-world_wide_web <domain> [subdomain]
+
+audit_subdomain () {
+	dig "$2.$1" | grep -A1 'ANSWER SECTION:' | tail -n 1 | \
+		awk -v s="$2" '{print "The subdomain "s" is a "$4" record and points to "$5}'
+}
+
+if [ -z "$2" ]; then
+	audit_subdomain "$1" www
+	audit_subdomain "$1" lb-01
+	audit_subdomain "$1" web-01
+	audit_subdomain "$1" web-02
+else
+	audit_subdomain "$1" "$2"
+fi
